@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %> · <%= siteName %></title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .admin-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0 22px}
+    .admin-kpi .stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+    .admin-kpi span{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+    .admin-kpi strong{font-size:22px;color:var(--deep)}
+    .grid-2{display:grid;gap:16px}
+    @media(min-width:900px){.grid-2{grid-template-columns:1fr 1fr}}
+    .status-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .status-pending{background:#fff7ed;color:#c2410c}
+    .status-published,.status-approved,.status-completed{background:#ecfdf5;color:#047857}
+    .status-draft{background:#eef2ff;color:#3730a3}
+    .status-rejected{background:#fef2f2;color:#b91c1c}
+  </style>
+</head>
+<body class="admin-body">
+<header class="topbar admin-top">
+  <a class="brand" href="/admin"><%= siteName %> Admin</a>
+  <nav class="admin-nav">
+    <a href="/admin">Overview</a>
+    <a href="/admin/users">Users</a>
+    <a href="/admin/deposits">Deposits</a>
+    <a href="/admin/withdrawals">Withdrawals</a>
+    <a href="/admin/investments">Investments</a>
+    <a href="/admin/micran">MICRAN</a>
+    <a href="/admin/shares">Shares</a>
+    <a href="/admin/staff">Staff</a>
+  </nav>
+  <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button" type="submit">Sign out</button></form>
+</header>
+<main class="container">
+  <%- include('../partials.ejs') %>
+  <p class="eyebrow">AGRO SHARES</p>
+  <h1>Farm shares admin</h1>
+  <p class="muted">1 share = <%= money(sharePrice) %>. Profit per share = (Sales − Costs) ÷ total shares sold. Publish a month to credit all holders.</p>
+
+  <div class="admin-kpi">
+    <div class="stat-card"><span>Shareholders</span><strong><%= totalHolders %></strong></div>
+    <div class="stat-card"><span>Total shares sold</span><strong><%= totalShares %></strong></div>
+    <div class="stat-card"><span>Capital in shares</span><strong><%= money(totalShares * sharePrice) %></strong></div>
+    <div class="stat-card"><span>Pending withdrawals</span><strong><%= withdrawals.filter(function(w){return w.status==='pending'}).length %></strong></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel" id="projects">
+      <h2 style="margin-top:0;font-size:18px">Add farm project</h2>
+      <form method="post" action="/admin/shares/projects">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Name<input name="name" required placeholder="e.g. Maize Season A, Poultry Unit 2"></label>
+        <label>Description<textarea name="description" rows="3" placeholder="What this project does"></textarea></label>
+        <button class="button" type="submit">Add project</button>
+      </form>
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead><tr><th>Project</th><th>Status</th></tr></thead>
+          <tbody>
+            <% if (!projects.length) { %><tr><td colspan="2" class="muted">No projects yet.</td></tr><% } %>
+            <% projects.forEach(function(p){ %>
+              <tr><td><b><%= p.name %></b><br><small class="muted"><%= p.description %></small></td><td><%= p.status %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="months">
+      <h2 style="margin-top:0;font-size:18px">Monthly sales & costs</h2>
+      <form method="post" action="/admin/shares/months">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Month (YYYY-MM)<input name="year_month" required placeholder="2026-12" pattern="\d{4}-\d{2}"></label>
+        <label>Label<input name="label" placeholder="December 2026 harvest"></label>
+        <label>Project
+          <select name="project_id">
+            <option value="">— optional —</option>
+            <% projects.forEach(function(p){ %><option value="<%= p.id %>"><%= p.name %></option><% }) %>
+          </select>
+        </label>
+        <label>Total sales (UGX)<input type="number" name="sales_ugx" min="0" step="1000" required></label>
+        <label>Total costs (UGX)<input type="number" name="costs_ugx" min="0" step="1000" required></label>
+        <label>Notes / receipts summary<textarea name="notes" rows="2" placeholder="Brief cost breakdown for members"></textarea></label>
+        <button class="button" type="submit">Save draft</button>
+      </form>
+      <p class="muted" style="margin-top:10px;font-size:12px">Draft calculates profit per share using current total shares (<%= totalShares %>). Publish to credit wallets.</p>
+    </div>
+  </div>
+
+  <section class="section-head" style="margin-top:28px"><div><h2>Monthly reports</h2></div></section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>Sales</th><th>Costs</th><th>Profit</th><th>Shares</th><th>/share</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <% if (!months.length) { %><tr><td colspan="8" class="muted">No months yet.</td></tr><% } %>
+        <% months.forEach(function(m){ %>
+          <tr>
+            <td><%= m.label || m.year_month %></td>
+            <td><%= money(m.sales_ugx) %></td>
+            <td><%= money(m.costs_ugx) %></td>
+            <td><%= money(m.profit_ugx) %></td>
+            <td><%= m.total_shares %></td>
+            <td><%= money(m.profit_per_share) %></td>
+            <td><span class="status-pill status-<%= m.status %>"><%= m.status %></span></td>
+            <td class="admin-actions">
+              <% if (m.status === 'draft') { %>
+              <form method="post" action="/admin/shares/months/<%= m.id %>/publish" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="link-button" type="submit">Publish & credit</button>
+              </form>
+              <% } else { %>—<% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="section-head" style="margin-top:28px" id="withdrawals"><div><h2>Share earnings withdrawals</h2></div></section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>User</th><th>Amount</th><th>Payout to</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% if (!withdrawals.length) { %><tr><td colspan="5" class="muted">No withdrawals.</td></tr><% } %>
+        <% withdrawals.forEach(function(w){ %>
+          <tr>
+            <td><%= w.full_name %><br><small class="muted"><%= w.email %></small></td>
+            <td><%= money(w.amount_ugx) %></td>
+            <td><%= w.method %><br><small><%= w.account_number %></small></td>
+            <td><span class="status-pill status-<%= w.status %>"><%= w.status %></span><% if (w.status_note) { %><br><small class="muted"><%= w.status_note %></small><% } %></td>
+            <td class="admin-actions">
+              <% if (w.status === 'pending') { %>
+              <form method="post" action="/admin/shares/withdrawals/<%= w.id %>/approve" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="link-button" type="submit">Approve</button>
+              </form>
+              <form method="post" action="/admin/shares/withdrawals/<%= w.id %>/reject" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="link-button" type="submit" style="color:#be123c">Reject</button>
+              </form>
+              <% } else { %>—<% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="section-head" style="margin-top:28px" id="updates"><div><h2>Post farm update</h2></div></section>
+  <div class="panel">
+    <form method="post" action="/admin/shares/updates">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Title<input name="title" required placeholder="Harvest complete — maize yard 2"></label>
+      <label>Body<textarea name="body" rows="3" required placeholder="What happened on the farm this week"></textarea></label>
+      <label>Media URL (optional)<input name="media_url" placeholder="https://..."></label>
+      <button class="button" type="submit">Publish update</button>
+    </form>
+    <div class="table-wrap" style="margin-top:16px">
+      <table>
+        <thead><tr><th>Title</th><th>Date</th></tr></thead>
+        <tbody>
+          <% updates.forEach(function(u){ %>
+            <tr><td><b><%= u.title %></b><br><small class="muted"><%= u.body.slice(0,120) %><%= u.body.length>120?'…':'' %></small></td><td><%= u.created_at %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <section class="section-head" style="margin-top:28px"><div><h2>Shareholders</h2></div></section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Phone / NIN</th><th>Shares</th><th>Earnings wallet</th></tr></thead>
+      <tbody>
+        <% if (!holders.length) { %><tr><td colspan="4" class="muted">No shareholders yet.</td></tr><% } %>
+        <% holders.forEach(function(h){ %>
+          <tr>
+            <td><%= h.full_name %><br><small class="muted"><%= h.email %></small></td>
+            <td><%= h.phone %><br><small><%= h.national_id %></small></td>
+            <td><%= h.shares %></td>
+            <td><%= money(h.earnings_ugx) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

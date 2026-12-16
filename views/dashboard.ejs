@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %> · <%= siteName %></title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    /* Partners section — exact styles from working partners_only zip */
+    .partners-section {
+      width: 100%;
+      padding: 4vh 0;
+      background: #fff;
+      overflow: hidden;
+      margin: 28px 0 12px;
+    }
+    .partners-inner {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .partners-heading {
+      margin-bottom: 2vh;
+      text-align: center;
+    }
+    .partners-heading h1 {
+      margin: 0 0 1vh;
+      color: #555;
+      font-size: clamp(18px, 2vh, 24px);
+      font-weight: 600;
+    }
+    .partners-heading p {
+      margin: 0;
+      color: #777;
+      font-size: clamp(13px, 1.7vh, 17px);
+      line-height: 1.5;
+    }
+    .payment-scroll-container {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      padding: 1.2vh 0;
+    }
+    .payment-scroll-track {
+      display: flex;
+      width: max-content;
+      animation: scrollRightToLeft 12s linear infinite;
+      will-change: transform;
+    }
+    .payment-scroll-track:hover { animation-play-state: paused; }
+    .payment-item {
+      flex: 0 0 auto;
+      margin: 0 2.5vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .3s ease;
+    }
+    .payment-item:hover { transform: scale(1.08); }
+    .payment-logo {
+      height: 6vh;
+      max-height: 48px;
+      max-width: min(25vw, 150px);
+      object-fit: contain;
+      opacity: .85;
+      transition: all .3s ease;
+      background: #fff;
+      padding: 6px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    }
+    .payment-logo:hover {
+      opacity: 1;
+      box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    }
+    @keyframes scrollRightToLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-33.33%); }
+    }
+    .payment-scroll-container::before,
+    .payment-scroll-container::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 10%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .payment-scroll-container::before {
+      left: 0;
+      background: linear-gradient(to right, #fff, transparent);
+    }
+    .payment-scroll-container::after {
+      right: 0;
+      background: linear-gradient(to left, #fff, transparent);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .payment-scroll-track { animation-duration: 30s; }
+    }
+    .payment-logo.ursb-logo {
+      height: 36px;
+      max-height: 36px;
+      max-width: 90px;
+      padding: 4px 6px;
+    }
+    .verified-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0 4px;
+    }
+    .verified-badge-farm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #047857, #10b981);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .03em;
+      box-shadow: 0 4px 12px rgba(4,120,87,.22);
+    }
+    .verified-badge-farm svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .ursb-mini {
+      height: 28px;
+      width: auto;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 3px 6px;
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/dashboard"><img src="/images/farm-logo.png" alt=""><%= siteName %></a>
+  <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button">Sign out</button></form>
+</header>
+<main class="container">
+  <%- include('partials.ejs') %>
+  <section class="welcome">
+    <div>
+      <p class="eyebrow">YOUR OVERVIEW</p>
+      <h1>Hello, <%= user.full_name.split(' ')[0] %></h1>
+      <p>Welcome to <%= siteName %>. You have <b><%= activeCount %></b> running investment(s).</p>
+    </div>
+    <div class="balance">
+      <span>Account balance</span>
+      <strong><%= money(user.balance_ugx) %></strong>
+      <small>UGX</small>
+    </div>
+  </section>
+  <nav class="quick-actions">
+    <a href="/deposit">Deposit</a>
+    <a href="/withdraw">Withdraw</a>
+    <a href="/products">Explore plans</a>
+    <a href="/investments">My investments</a>
+    <a href="/micran">MICRAN</a>
+    <a href="/shares">Agro Shares</a>
+    <a href="/invite">Referrals</a>
+    <a href="/support">Support</a>
+    <a href="/history">History</a>
+  </nav>
+
+  <section class="section-head">
+    <div><p class="eyebrow">RUNNING</p><h2>Active investments</h2></div>
+    <a href="/investments">View all</a>
+  </section>
+  <div class="cards">
+    <% var active = investments.filter(function(i){ return i.status === 'active'; }); if (!active.length) { %>
+      <div class="empty"><h3>No active investments</h3><p>Choose a plan under Explore plans to start earning daily.</p></div>
+    <% } %>
+    <% active.slice(0,4).forEach(function(inv){ %>
+      <article class="plan">
+        <span class="pill">running</span>
+        <h3><%= inv.title %></h3>
+        <p><%= money(inv.daily_earning_ugx) %>/day · <%= inv.days_credited %>/<%= inv.duration_days %> days</p>
+        <div class="progress-bar"><div class="progress-fill" style="width:<%= Math.min(100, Math.round(inv.days_credited / inv.duration_days * 100)) %>%"></div></div>
+      </article>
+    <% }) %>
+  </div>
+
+  <section class="section-head">
+    <div><p class="eyebrow">PLANS</p><h2>Investment packages</h2></div>
+    <a href="/products">View all</a>
+  </section>
+  <div class="cards">
+    <% packages.slice(0,4).forEach(function(p){ %>
+      <article class="plan">
+        <span class="pill">Plan</span>
+        <h3><%= p.title %></h3>
+        <p><%= p.description %></p>
+        <strong><%= money(p.price_ugx) %></strong>
+        <p class="muted"><%= money(p.daily_earning_ugx) %>/day · <%= p.duration_days %> days</p>
+      </article>
+    <% }) %>
+  </div>
+
+  <section class="section-head">
+    <div><p class="eyebrow">LATEST</p><h2>Activity</h2></div>
+    <a href="/history">Full history</a>
+  </section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        <% if (!transactions.length) { %>
+          <tr><td colspan="4" class="muted">No transactions yet.</td></tr>
+        <% } %>
+        <% transactions.forEach(function(t){ %>
+          <tr>
+            <td><%= t.type %></td>
+            <td><%= money(t.amount_ugx) %></td>
+            <td><span class="status"><%= t.status %></span></td>
+            <td><%= t.created_at %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Our Partners — exact structure from partners_only zip, placed under Activity -->
+  <section class="partners-section">
+    <div class="partners-inner">
+      <header class="partners-heading">
+        <h1>Our Partners</h1>
+        <p>Integrating with major payment providers for seamless transactions</p>
+        <div class="verified-row">
+          <span class="verified-badge-farm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+            AGRO FRUIT FARM · Verified
+          </span>
+          <img class="ursb-mini" src="/images/ursb-logo.png" alt="URSB Uganda Registration Services Bureau">
+        </div>
+      </header>
+      <div class="payment-scroll-container" aria-label="Partner payment providers">
+        <div class="payment-scroll-track">
+          <div class="payment-item"><img class="payment-logo" src="/images/Mastercard-logo.svg" alt="Mastercard"></div>
+          <div class="payment-item"><img class="payment-logo" src="/images/Visa_Inc._logo.svg" alt="Visa"></div>
+          <div class="payment-item"><img class="payment-logo" src="/images/PayPal.svg" alt="PayPal"></div>
+          <div class="payment-item"><img class="payment-logo" src="/images/MTN_Logo.svg" alt="MTN Mobile Money"></div>
+          <div class="payment-item"><img class="payment-logo" src="/images/Airtel_logo.svg" alt="Airtel Money"></div>
+          <div class="payment-item"><img class="payment-logo ursb-logo" src="/images/ursb-logo.png" alt="URSB"></div>
+
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo" src="/images/Mastercard-logo.svg" alt=""></div>
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo" src="/images/Visa_Inc._logo.svg" alt=""></div>
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo" src="/images/PayPal.svg" alt=""></div>
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo" src="/images/MTN_Logo.svg" alt=""></div>
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo" src="/images/Airtel_logo.svg" alt=""></div>
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo ursb-logo" src="/images/ursb-logo.png" alt=""></div>
+
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo" src="/images/Mastercard-logo.svg" alt=""></div>
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo" src="/images/Visa_Inc._logo.svg" alt=""></div>
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo" src="/images/PayPal.svg" alt=""></div>
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo" src="/images/MTN_Logo.svg" alt=""></div>
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo" src="/images/Airtel_logo.svg" alt=""></div>
+          <div class="payment-item" aria-hidden="true"><img class="payment-logo ursb-logo" src="/images/ursb-logo.png" alt=""></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<footer class="bottom-nav">
+  <a href="/dashboard">Home</a>
+  <a href="/products">Plans</a>
+  <a href="/investments">Investments</a>
+  <a href="/profile">Profile</a>
+</footer>
+</body>
+</html>

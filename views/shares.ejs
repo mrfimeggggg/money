@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %> · <%= siteName %></title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    :root{
+      --gold:#c9a227;
+      --gold-soft:#f7efd2;
+      --gold-deep:#8a6b12;
+      --agro:#1f5c0a;
+      --agro-deep:#143d06;
+      --agro-soft:#eef7ea;
+    }
+    .shares-hero{
+      background:linear-gradient(135deg,var(--agro-deep) 0%,var(--agro) 48%,#2f7a14 100%);
+      color:#fff;border-radius:24px;padding:28px 24px;margin-bottom:20px;position:relative;overflow:hidden;
+      box-shadow:0 16px 40px rgba(20,61,6,.22);
+    }
+    .shares-hero::after{
+      content:"";position:absolute;right:-30px;top:-40px;width:180px;height:180px;border-radius:50%;
+      background:radial-gradient(circle,rgba(201,162,39,.35),transparent 70%);
+    }
+    .shares-hero .eyebrow-gold{
+      display:inline-block;background:rgba(201,162,39,.2);border:1px solid rgba(201,162,39,.45);
+      color:#f7efd2;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    }
+    .shares-hero h1{margin:10px 0 8px;font-size:clamp(26px,5vw,36px);letter-spacing:-.03em}
+    .shares-hero p{margin:0;opacity:.93;line-height:1.55;max-width:560px}
+    .gold-price{
+      display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:linear-gradient(90deg,#e6c35a,#c9a227);
+      color:#3b2a05;font-weight:900;padding:10px 16px;border-radius:999px;font-size:14px;
+      box-shadow:0 6px 18px rgba(201,162,39,.35);
+    }
+    .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:0 0 22px}
+    @media(min-width:720px){.stat-grid{grid-template-columns:repeat(4,1fr)}}
+    .stat-card{
+      background:#fff;border:1px solid #e5eddf;border-radius:18px;padding:16px 16px 14px;
+      box-shadow:0 8px 22px rgba(20,32,20,.05);
+    }
+    .stat-card span{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:6px}
+    .stat-card strong{display:block;font-size:22px;color:var(--agro-deep);letter-spacing:-.02em}
+    .stat-card.gold-card{background:linear-gradient(180deg,#fffdf6,#fff8e6);border-color:#ecd99a}
+    .stat-card.gold-card strong{color:var(--gold-deep)}
+    .panel-gold{border:1px solid #e8d9a0;background:linear-gradient(180deg,#fffef9,#fff)}
+    .btn-gold{
+      background:linear-gradient(135deg,#d4b13a,#c9a227);color:#2d2205;border:0;border-radius:12px;
+      padding:13px 18px;font-weight:900;cursor:pointer;width:100%;
+      box-shadow:0 8px 20px rgba(201,162,39,.28);
+    }
+    .btn-gold:hover{filter:brightness(1.03)}
+    .btn-outline-agro{
+      display:inline-block;text-align:center;width:100%;padding:12px 16px;border-radius:12px;
+      border:1.5px solid var(--agro);color:var(--agro);font-weight:800;background:#fff;
+    }
+    .section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 12px}
+    .section-title h2{margin:0;font-size:20px;color:var(--agro-deep)}
+    .hint{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 12px}
+    .how-grid{display:grid;gap:12px;margin:14px 0 8px}
+    .how-step{
+      display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+      border-radius:16px;padding:14px 16px;
+    }
+    .how-step .num{
+      width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--gold-deep);
+      display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0;font-size:13px;
+    }
+    .trust-box{
+      background:var(--agro-soft);border:1px solid #d5e8cc;border-radius:16px;padding:14px 16px;margin:14px 0;
+      font-size:13px;line-height:1.55;color:#35542c;
+    }
+    .trust-box b{color:var(--agro-deep)}
+    .update-card{
+      background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;
+    }
+    .update-card h3{margin:0 0 6px;font-size:16px;color:var(--agro-deep)}
+    .update-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+    .update-card small{display:block;margin-top:8px;color:#94a3b8;font-size:12px}
+    .report-row{
+      display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:13px;
+    }
+    .report-row div{background:#f8fbf6;border-radius:10px;padding:10px}
+    .report-row span{display:block;color:var(--muted);font-size:11px}
+    .pill-soft{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800}
+    .pill-ok{background:#ecfdf5;color:#047857}
+    .pill-wait{background:#fff7ed;color:#c2410c}
+    .pill-no{background:#fef2f2;color:#b91c1c}
+    .share-calc{
+      display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 0;font-size:14px;font-weight:700;color:var(--agro-deep);
+    }
+    .tabs-mini{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+    .tabs-mini a{
+      padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:800;color:var(--deep);
+    }
+    table.compact td,table.compact th{font-size:13px}
+    .empty-soft{text-align:center;padding:22px;color:var(--muted);background:#fff;border:1px dashed #d5e0d0;border-radius:16px}
+    .live-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+    .live-pulse{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+    .live-pulse::before{content:"";width:7px;height:7px;border-radius:50%;background:#ea580c;box-shadow:0 0 0 0 rgba(234,88,12,.5);animation:pulseDot 1.4s infinite}
+    @keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(234,88,12,.45)}70%{box-shadow:0 0 0 8px rgba(234,88,12,0)}100%{box-shadow:0 0 0 0 rgba(234,88,12,0)}}
+    .report-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+    .report-head h3{margin:0;font-size:16px;color:var(--agro-deep)}
+    .report-card{border-color:#e5eddf}
+    .report-note{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+    .gold-text{color:var(--gold-deep)!important}
+    .pill-live{background:#fff7ed;color:#c2410c}
+    .live-update{border-left:3px solid #f59e0b}
+    .update-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/dashboard"><img src="/images/farm-logo.png" alt=""><%= siteName %></a>
+  <a href="/dashboard">Dashboard</a>
+</header>
+<main class="container">
+  <%- include('partials.ejs') %>
+
+  <section class="shares-hero">
+    <span class="eyebrow-gold">Real farm · Real profit share</span>
+    <h1>BUY AGRO SHARES</h1>
+    <p>
+      Own a piece of the farm. Your capital grows crops and livestock.
+      Monthly returns follow real profit — some months higher, some lower, some zero if the farm loses.
+    </p>
+    <div class="gold-price">1 Share = <%= money(sharePrice) %></div>
+  </section>
+
+  <div class="stat-grid">
+    <div class="stat-card gold-card">
+      <span>My shares</span>
+      <strong><%= myShares %></strong>
+    </div>
+    <div class="stat-card">
+      <span>Total invested</span>
+      <strong><%= money(totalInvested) %></strong>
+    </div>
+    <div class="stat-card">
+      <span>Earnings wallet</span>
+      <strong><%= money(wallet ? wallet.earnings_ugx : 0) %></strong>
+    </div>
+    <div class="stat-card">
+      <span>Lifetime earnings</span>
+      <strong><%= money(lifetimeEarnings) %></strong>
+    </div>
+  </div>
+
+  <div class="tabs-mini">
+    <a href="#buy">Buy shares</a>
+    <a href="#withdraw">Withdraw</a>
+    <a href="#reports">Profit reports</a>
+    <a href="#updates">Farm updates</a>
+    <a href="#history">History</a>
+  </div>
+
+  <% if (!holder) { %>
+  <section class="section-title" id="register"><div><p class="eyebrow">JOIN</p><h2>Register for Agro Shares</h2></div></section>
+  <div class="panel panel-gold">
+    <p class="hint">Required once: legal name, phone and National ID (NIN). Then you can buy shares from your wallet balance (deposit via MTN / Airtel first).</p>
+    <form method="post" action="/shares/register">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Full name<input name="full_name" value="<%= user.full_name %>" required maxlength="80"></label>
+      <label>Phone (Mobile Money)<input name="phone" value="<%= user.phone %>" required maxlength="25" placeholder="07XXXXXXXX"></label>
+      <label>National ID / NIN<input name="national_id" required maxlength="30" placeholder="NIN / National ID number"></label>
+      <button class="btn-gold" type="submit">Save & continue</button>
+    </form>
+  </div>
+  <% } else { %>
+
+  <section class="section-title" id="buy"><div><p class="eyebrow">INVEST</p><h2>Buy shares</h2></div></section>
+  <div class="panel panel-gold">
+    <p class="hint">
+      Registered as <b><%= holder.full_name %></b> · <%= holder.phone %> · NIN <%= holder.national_id %>.
+      Max <%= maxShares %> shares per person. You currently hold <b><%= myShares %></b>.
+    </p>
+    <form method="post" action="/shares/buy" id="buy-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Number of shares
+        <input type="number" name="shares" id="shares-input" data-price="<%= sharePrice %>" min="1" max="<%= Math.max(1, maxShares - myShares) %>" step="1" value="1" required>
+      </label>
+      <div class="share-calc">
+        Total to pay: <span id="buy-total"><%= money(sharePrice) %></span>
+      </div>
+      <p class="hint" style="margin-top:10px">Paid from your app balance. Deposit with MTN / Airtel Mobile Money on the main dashboard if needed.</p>
+      <button class="btn-gold" type="submit">Buy shares now</button>
+    </form>
+    <p style="margin-top:12px"><a class="btn-outline-agro" href="/dashboard">Deposit Mobile Money</a></p>
+  </div>
+
+  <section class="section-title" id="withdraw"><div><p class="eyebrow">CASH OUT</p><h2>Withdraw earnings</h2></div></section>
+  <div class="panel">
+    <p class="hint">Withdraw from your <b>share earnings wallet</b> (dividends only — not your main farm package balance). Min UGX 5,000. Admin pays via Mobile Money.</p>
+    <form method="post" action="/shares/withdraw">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Amount (UGX)
+        <input type="number" name="amount" min="5000" step="1000" max="<%= wallet ? wallet.earnings_ugx : 0 %>" required placeholder="e.g. 30000">
+      </label>
+      <label>Mobile Money number
+        <input name="account_number" value="<%= holder.phone %>" required maxlength="25">
+      </label>
+      <label>Network
+        <select name="method">
+          <option>MTN MoMo</option>
+          <option>Airtel Money</option>
+          <option>Mobile Money</option>
+        </select>
+      </label>
+      <button class="button" type="submit">Request withdrawal</button>
+    </form>
+  </div>
+  <% } %>
+
+  <section class="section-title"><div><p class="eyebrow">HOW IT WORKS</p><h2>Profit sharing</h2></div></section>
+  <div class="how-grid">
+    <div class="how-step"><div class="num">1</div><div><b>You buy shares</b><br><span class="muted">1 share = <%= money(sharePrice) %>. Capital funds real farm work.</span></div></div>
+    <div class="how-step"><div class="num">2</div><div><b>Farm runs the month</b><br><span class="muted">Sales minus costs (seeds, feed, labour, transport, rent…).</span></div></div>
+    <div class="how-step"><div class="num">3</div><div><b>Profit per share</b><br><span class="muted">Total profit ÷ total shares sold. Your payout = your shares × that rate.</span></div></div>
+  </div>
+  <div class="trust-box">
+    Our returns are linked to actual farm performance, not fixed monthly promises. Profits can change depending on harvests, market prices, operating expenses and farming conditions. Some months may bring lower profits, while stronger months may produce better results. If the farm makes a loss, there may be no profit distribution for that month.
+    We believe shareholders deserve honesty, transparency and clear financial information.
+    Farm-wide shares sold now: <b><%= totalSold %></b>.
+  </div>
+
+  <section class="section-title" id="reports">
+    <div>
+      <p class="eyebrow">TRANSPARENCY</p>
+      <h2>Monthly profit reports</h2>
+    </div>
+    <span class="live-pill" id="reports-live-pill">Auto · monthly</span>
+  </section>
+  <p class="hint">Reports refresh automatically each calendar month: <b>Profit = Sales − Costs</b>, then <b>per share = profit ÷ total shares</b>. Returns vary — some months higher, some lower.</p>
+  <div id="months-list">
+  <% if (!months.length) { %>
+    <div class="empty-soft">No published monthly reports yet. Check back after the first harvest cycle.</div>
+  <% } else { %>
+    <% months.forEach(function(m){ %>
+      <div class="update-card report-card">
+        <div class="report-head">
+          <h3><%= m.label || m.year_month %></h3>
+          <span class="pill-soft pill-ok">published</span>
+        </div>
+        <div class="report-row">
+          <div><span>Sales</span><b><%= money(m.sales_ugx) %></b></div>
+          <div><span>Costs</span><b><%= money(m.costs_ugx) %></b></div>
+          <div><span>Profit</span><b><%= money(m.profit_ugx) %></b></div>
+          <div><span>Per share</span><b class="gold-text"><%= money(m.profit_per_share) %></b></div>
+        </div>
+        <% if (m.notes) { %><p class="report-note"><%= m.notes %></p><% } %>
+        <small>Shares in pool: <%= m.total_shares %> · <%= m.published_at || m.year_month %></small>
+      </div>
+    <% }) %>
+  <% } %>
+  </div>
+
+  <section class="section-title" id="updates">
+    <div>
+      <p class="eyebrow">FROM THE FARM</p>
+      <h2>Farm updates</h2>
+    </div>
+    <span class="live-pill live-pulse" id="updates-live-pill">Live · every 1 min</span>
+  </section>
+  <p class="hint">Live farm activity feed refreshes every minute. Admin posts also appear here.</p>
+  <div id="updates-list">
+  <% if (!updates.length) { %>
+    <div class="empty-soft">Farm notes will appear here shortly.</div>
+  <% } else { %>
+    <% updates.forEach(function(u){ %>
+      <div class="update-card <%= u.live ? 'live-update' : '' %>">
+        <div class="report-head">
+          <h3><%= u.title %></h3>
+          <% if (u.live) { %><span class="pill-soft pill-live">live</span><% } else { %><span class="pill-soft pill-ok">official</span><% } %>
+        </div>
+        <p><%= u.body %></p>
+        <% if (u.media_url) { %><p style="margin-top:8px"><a href="<%= u.media_url %>" target="_blank" rel="noopener">View media</a></p><% } %>
+        <small><%= u.created_at %></small>
+      </div>
+    <% }) %>
+  <% } %>
+  </div>
+
+  <% if (projects && projects.length) { %>
+  <section class="section-title"><div><p class="eyebrow">PROJECTS</p><h2>Active farm projects</h2></div></section>
+  <div class="cards">
+    <% projects.forEach(function(pr){ %>
+      <article class="plan">
+        <span class="pill">Active</span>
+        <h3><%= pr.name %></h3>
+        <p><%= pr.description || 'Farm project funded by agro shares.' %></p>
+      </article>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <section class="section-title" id="history"><div><p class="eyebrow">RECORDS</p><h2>My history</h2></div></section>
+
+  <div class="panel" style="margin-bottom:14px">
+    <h3 style="margin:0 0 10px;font-size:16px">Share purchases</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Shares</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          <% if (!purchases.length) { %><tr><td colspan="4" class="muted">No purchases yet.</td></tr><% } %>
+          <% purchases.forEach(function(p){ %>
+            <tr>
+              <td><%= p.shares %></td>
+              <td><%= money(p.amount_ugx) %></td>
+              <td><span class="pill-soft pill-ok"><%= p.status %></span></td>
+              <td><%= p.created_at %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:14px">
+    <h3 style="margin:0 0 10px;font-size:16px">Monthly earnings</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Month</th><th>Shares</th><th>Per share</th><th>Paid</th></tr></thead>
+        <tbody>
+          <% if (!payouts.length) { %><tr><td colspan="4" class="muted">No dividends yet.</td></tr><% } %>
+          <% payouts.forEach(function(p){ %>
+            <tr>
+              <td><%= p.label || p.year_month %></td>
+              <td><%= p.shares %></td>
+              <td><%= money(p.profit_per_share) %></td>
+              <td><%= money(p.amount_ugx) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin:0 0 10px;font-size:16px">Withdrawals</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Amount</th><th>To</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          <% if (!withdrawals.length) { %><tr><td colspan="4" class="muted">No withdrawals yet.</td></tr><% } %>
+          <% withdrawals.forEach(function(w){ %>
+            <tr>
+              <td><%= money(w.amount_ugx) %></td>
+              <td><%= w.method %> · <%= w.account_number %></td>
+              <td>
+                <% if (w.status === 'approved') { %><span class="pill-soft pill-ok">approved</span>
+                <% } else if (w.status === 'pending') { %><span class="pill-soft pill-wait">pending</span>
+                <% } else { %><span class="pill-soft pill-no"><%= w.status %></span><% } %>
+              </td>
+              <td><%= w.created_at %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="muted" style="margin-top:22px;font-size:12px;line-height:1.5">
+    Terms: Agro Shares returns depend on farm profit after costs. Past months do not guarantee future results.
+    Max <%= maxShares %> shares per member. <%= siteName %> publishes monthly sales, costs and profit-per-share reports.
+  </p>
+</main>
+<footer class="bottom-nav">
+  <a href="/dashboard">Home</a>
+  <a href="/shares">Shares</a>
+  <a href="/products">Plans</a>
+  <a href="/profile">Profile</a>
+</footer>
+<script src="/shares.js" defer></script>
+</body>
+</html>

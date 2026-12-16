@@ -1,0 +1,3 @@
+<% if (notice) { let n = notice; try { n = JSON.parse(notice); } catch(e) {} %>
+<div class="notice <%= n.type || 'info' %>" role="status"><%= n.message || n %></div>
+<% } %>

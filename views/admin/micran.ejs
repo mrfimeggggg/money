@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %> · <%= siteName %></title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .status-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+    .status-tab{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--deep);text-decoration:none;font-weight:700;font-size:13px}
+    .status-tab.active{background:#255d04;color:#fff;border-color:#255d04}
+    .status-tab .count{background:rgba(0,0,0,.08);padding:2px 8px;border-radius:999px;font-size:12px}
+    .status-tab.active .count{background:rgba(255,255,255,.22)}
+    .status-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;text-transform:lowercase}
+    .status-pending{background:#fff7ed;color:#c2410c}
+    .status-verified{background:#ecfdf5;color:#047857}
+    .status-rejected{background:#fef2f2;color:#b91c1c}
+    .status-approved{background:#ecfdf5;color:#047857}
+    .status-repaid{background:#eef2ff;color:#3730a3}
+  </style>
+</head>
+<body class="admin-body">
+<header class="topbar admin-top">
+  <a class="brand" href="/admin"><%= siteName %> Admin</a>
+  <nav class="admin-nav">
+    <a href="/admin">Overview</a>
+    <a href="/admin/users">Users</a>
+    <a href="/admin/deposits">Deposits</a>
+    <a href="/admin/withdrawals">Withdrawals</a>
+    <a href="/admin/investments">Investments</a>
+    <a href="/admin/micran">MICRAN</a>
+    <a href="/admin/shares">Shares</a>
+    <a href="/admin/staff">Staff</a>
+  </nav>
+  <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button" type="submit">Sign out</button></form>
+</header>
+<main class="container">
+  <%- include('../partials.ejs') %>
+  <p class="eyebrow">MICRAN</p>
+  <h1>MICRAN members & loans</h1>
+
+  <section class="section-head"><div><h2>KYC members</h2></div></section>
+  <div class="status-tabs">
+    <%
+      const mTabs = [
+        { key: 'pending', label: 'Pending' },
+        { key: 'verified', label: 'Verified' },
+        { key: 'rejected', label: 'Rejected' },
+        { key: 'all', label: 'All' }
+      ];
+      mTabs.forEach(function(t){
+        const count = (memberCounts && memberCounts[t.key] != null) ? memberCounts[t.key] : 0;
+    %>
+      <a class="status-tab <%= mstatus===t.key?'active':'' %>" href="/admin/micran?mstatus=<%= t.key %>&lstatus=<%= lstatus %>">
+        <%= t.label %> <span class="count"><%= count %></span>
+      </a>
+    <% }) %>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>User</th><th>Bank</th><th>ID</th><th>Status</th><th>Coins</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% if (!members.length) { %><tr><td colspan="6" class="muted">No members in this filter. Try <a href="/admin/micran?mstatus=verified">Verified</a> or <a href="/admin/micran?mstatus=all">All</a>.</td></tr><% } %>
+        <% members.forEach(function(m){ %>
+          <tr>
+            <td><%= m.full_name %><br><small class="muted"><%= m.email %><br><%= m.phone %></small></td>
+            <td><%= m.bank_name %><br><small><%= m.bank_account %></small></td>
+            <td><%= m.national_id %><br><small><%= m.date_of_birth %> · <%= m.place_of_residence %></small>
+              <% if (m.selfie_path) { %><br><a href="<%= m.selfie_path %>" target="_blank">Selfie</a><% } %><% if (m.id_front_path) { %> · <a href="<%= m.id_front_path %>" target="_blank">ID front</a><% } %><% if (m.id_back_path) { %> · <a href="<%= m.id_back_path %>" target="_blank">ID back</a><% } %>
+            </td>
+            <td>
+              <span class="status-pill status-<%= m.status %>"><%= m.status %></span>
+              <% if (m.status_note) { %><br><small class="muted"><%= m.status_note %></small><% } %>
+              <% if (m.verified_at) { %><br><small class="muted">Verified: <%= m.verified_at %></small><% } %>
+            </td>
+            <td><%= m.coins %></td>
+            <td class="admin-actions">
+              <% if (m.status !== 'verified') { %>
+              <form method="post" action="/admin/micran/members/<%= m.id %>/verify" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="link-button" type="submit">Verify</button>
+              </form>
+              <% } else { %>
+                <span class="muted">Verified</span>
+              <% } %>
+              <% if (m.status !== 'rejected') { %>
+              <form method="post" action="/admin/micran/members/<%= m.id %>/reject" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="link-button" type="submit" style="color:#be123c">Reject</button>
+              </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="section-head" style="margin-top:28px"><div><h2>Loan applications</h2></div></section>
+  <div class="status-tabs">
+    <%
+      const lTabs = [
+        { key: 'pending', label: 'Pending' },
+        { key: 'approved', label: 'Approved' },
+        { key: 'rejected', label: 'Rejected' },
+        { key: 'repaid', label: 'Repaid' },
+        { key: 'all', label: 'All' }
+      ];
+      lTabs.forEach(function(t){
+        const count = (loanCounts && loanCounts[t.key] != null) ? loanCounts[t.key] : 0;
+    %>
+      <a class="status-tab <%= lstatus===t.key?'active':'' %>" href="/admin/micran?mstatus=<%= mstatus %>&lstatus=<%= t.key %>">
+        <%= t.label %> <span class="count"><%= count %></span>
+      </a>
+    <% }) %>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>User</th><th>Amount</th><th>KYC</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% if (!loans.length) { %><tr><td colspan="5" class="muted">No loans in this filter.</td></tr><% } %>
+        <% loans.forEach(function(l){ %>
+          <tr>
+            <td><%= l.full_name %><br><small class="muted"><%= l.email %></small></td>
+            <td><%= money(l.amount_ugx) %></td>
+            <td><%= l.national_id %><br><small><%= l.date_of_birth %> · <%= l.place_of_residence %> · <%= l.phone %></small>
+              <% if (l.id_photo_path) { %><br><a href="<%= l.id_photo_path %>" target="_blank">ID</a><% } %>
+              <% if (l.face_photo_path) { %> · <a href="<%= l.face_photo_path %>" target="_blank">Face</a><% } %>
+            </td>
+            <td>
+              <span class="status-pill status-<%= l.status %>"><%= l.status %></span>
+              <% if (l.status_note) { %><br><small class="muted"><%= l.status_note %></small><% } %>
+            </td>
+            <td class="admin-actions">
+              <% if (l.status === 'pending') { %>
+              <form method="post" action="/admin/micran/loans/<%= l.id %>/approve" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="link-button" type="submit">Approve</button>
+              </form>
+              <form method="post" action="/admin/micran/loans/<%= l.id %>/reject" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="link-button" type="submit" style="color:#be123c">Reject</button>
+              </form>
+              <% } else { %>
+                <span class="muted">—</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

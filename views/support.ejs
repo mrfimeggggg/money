@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %> · <%= siteName %></title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/dashboard"><%= siteName %></a>
+  <a href="/dashboard">Dashboard</a>
+</header>
+<main class="container narrow">
+  <p class="eyebrow">HELP</p>
+  <h1>Support</h1>
+  <div class="panel">
+    <p>Need help with deposits, withdrawals, or your investment plans? Reach us using the options below:</p>
+    <div class="support-actions">
+      <a class="button support-btn whatsapp-btn" href="https://chat.whatsapp.com/EchGCiEhFxE0QAb1ja6BX0?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">Join WhatsApp Group</a>
+      <a class="button support-btn whatsapp-btn" href="https://wa.me/<%= String(supportWhatsapp || '').replace(/[^0-9]/g, '') %>" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+      <a class="button support-btn email-btn" href="mailto:<%= supportEmail %>" target="_blank" rel="noopener noreferrer">Send Email</a>
+    </div>
+    <p class="muted" style="margin-top:18px">Response times may vary. Include your registered phone when messaging.</p>
+  </div>
+</main>
+<footer class="bottom-nav">
+  <a href="/dashboard">Home</a>
+  <a href="/products">Plans</a>
+  <a href="/history">History</a>
+  <a href="/profile">Profile</a>
+</footer>
+</body>
+</html>

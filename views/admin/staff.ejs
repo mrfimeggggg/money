@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %> · <%= siteName %></title><link rel="stylesheet" href="/styles.css"></head><body class="admin-body"><header class="topbar admin-top"><a class="brand" href="/admin"><%= siteName %> Admin</a><nav class="admin-nav"><a href="/admin">Overview</a><a href="/admin/users">Users</a><a href="/admin/deposits">Deposits</a><a href="/admin/withdrawals">Withdrawals</a><a href="/admin/investments">Investments</a><a href="/admin/micran">MICRAN</a>
+    <a href="/admin/shares">Shares</a><a href="/admin/staff">Staff</a></nav><form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button">Sign out</button></form></header><main class="container"><%- include('../partials.ejs') %><p class="eyebrow">SUPER ADMIN</p><h1>Staff &amp; permissions</h1>
+<div class="panel"><h3>Promote user to admin</h3><form method="post" action="/admin/staff/promote"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>User email<input type="email" name="email" required placeholder="registered user email"></label>
+<p style="font-size:13px;margin:10px 0 6px">Permissions:</p>
+<% allPerms.forEach(function(p){ %><label style="display:inline-flex;align-items:center;gap:6px;margin-right:12px;font-weight:600"><input type="checkbox" name="permissions" value="<%= p %>"> <%= p %></label><% }) %>
+<button class="button" type="submit" style="margin-top:14px">Promote</button></form></div>
+<div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Permissions</th><th>Actions</th></tr></thead><tbody>
+<% staffList.forEach(function(s){ %><tr>
+<td><%= s.id %></td><td><%= s.full_name %></td><td><%= s.email %></td><td><%= s.role %></td>
+<td><small><%= s.permissions || '—' %></small></td>
+<td><% if (s.role !== 'superadmin') { %>
+<form method="post" action="/admin/staff/<%= s.id %>/permissions" style="margin-bottom:8px"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<% allPerms.forEach(function(p){ var checked = (s.permissions||'').split(',').indexOf(p) >= 0; %><label style="display:inline-flex;gap:4px;margin-right:8px;font-size:12px"><input type="checkbox" name="permissions" value="<%= p %>" <%= checked ? 'checked' : '' %>> <%= p %></label><% }) %>
+<button class="link-button" type="submit">Save rights</button></form>
+<form method="post" action="/admin/staff/<%= s.id %>/demote" onsubmit="return confirm('Demote to normal user?');"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button" type="submit" style="color:#be123c">Demote</button></form>
+<% } else { %><em>Full access</em><% } %></td>
+</tr><% }) %>
+</tbody></table></div></main></body></html>

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %> · <%= siteName %></title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .micran-hero{background:linear-gradient(135deg,#183b04 0%,#255d04 55%,#3d7a12 100%);color:#fff;border-radius:24px;padding:28px 26px;margin-bottom:22px;position:relative;overflow:hidden}
+    .micran-hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08)}
+    .micran-hero h1{margin:6px 0 10px;font-size:clamp(26px,4vw,36px);letter-spacing:-.03em}
+    .micran-hero p{margin:0;opacity:.92;line-height:1.55;max-width:560px}
+    .micran-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .verified-badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#047857,#10b981);color:#fff;padding:8px 16px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.04em;box-shadow:0 4px 14px rgba(4,120,87,.25)}
+    .verified-badge svg{width:18px;height:18px;flex-shrink:0}
+    .micran-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0 26px}
+    .micran-stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 18px #14201408}
+    .micran-stat span{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+    .micran-stat strong{font-size:22px;color:var(--deep)}
+    .micran-steps{display:grid;gap:12px;margin:16px 0}
+    .micran-step{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+    .micran-step .num{width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+    .status-pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800}
+    .status-pending{background:#fff7ed;color:#c2410c}
+    .status-verified{background:#ecfdf5;color:#047857}
+    .status-rejected{background:#fef2f2;color:#b91c1c}
+    .status-approved{background:#ecfdf5;color:#047857}
+    .status-repaid{background:#eef2ff;color:#3730a3}
+    .preview-img{max-width:140px;max-height:140px;border-radius:12px;border:1px solid var(--line);margin-top:8px;display:none;object-fit:cover}
+    .preview-row{display:flex;flex-wrap:wrap;gap:12px}
+    .file-hint{font-size:12px;color:var(--muted);margin-top:4px}
+    .progress-wrap{background:#eef5ea;border-radius:999px;height:12px;overflow:hidden;margin:10px 0 6px}
+    .progress-fill-micran{height:100%;background:linear-gradient(90deg,#255d04,#5aa320);border-radius:999px}
+    .service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:16px 0}
+    .service-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 18px #14201408}
+    .service-card h3{margin:0 0 8px;font-size:17px;color:var(--deep)}
+    .service-card p{margin:0 0 14px;color:var(--muted);line-height:1.55;font-size:14px}
+    .upload-box{border:1.5px dashed #c5d6c0;border-radius:14px;padding:14px;background:#f8fbf6;margin-bottom:12px}
+    .upload-box label{margin:0}
+    .faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+    .faq summary{cursor:pointer;font-weight:700;color:var(--deep)}
+    .faq p{margin:8px 0 0;color:var(--muted);line-height:1.55}
+    .doc-thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    .doc-thumbs img{width:100px;height:100px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/dashboard"><img src="/images/farm-logo.png" alt=""><%= siteName %></a>
+  <a href="/dashboard">Dashboard</a>
+</header>
+<main class="container">
+  <%- include('partials.ejs') %>
+
+  <section class="micran-hero">
+    <span class="micran-badge">Optional · Exclusive</span>
+    <h1>MICRAN PROGRAM</h1>
+    <p>
+      <% if (member && member.status === 'verified') { %>
+        Welcome to your MICRAN dashboard. Your account is verified — use the services below.
+      <% } else { %>
+        Complete KYC with National ID (front &amp; back). An admin reviews your details for approval, then you unlock MICRAN services.
+      <% } %>
+    </p>
+  </section>
+
+  <% if (member && member.status === 'verified') { %>
+    <div style="margin-bottom:18px">
+      <span class="verified-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+        VERIFIED MEMBER
+      </span>
+    </div>
+  <% } %>
+
+  <div class="micran-grid">
+    <div class="micran-stat"><span>Your status</span><strong>
+      <% if (!member) { %>Not joined<% } else { %><span class="status-pill status-<%= member.status %>"><%= member.status %></span><% } %>
+    </strong></div>
+    <div class="micran-stat"><span>MICRAN coins</span><strong><%= (member && member.coins) ? member.coins.toLocaleString('en-UG') : 0 %></strong></div>
+    <div class="micran-stat"><span>Team investors</span><strong><%= teamInvested %> / <%= typeof teamTarget !== 'undefined' ? teamTarget : 5 %></strong></div>
+    <div class="micran-stat"><span>Coin value</span><strong>2 coins = UGX 1</strong></div>
+  </div>
+
+  <% if (!member || member.status === 'rejected') { %>
+  <!-- ========== JOIN / RESUBMIT KYC ========== -->
+  <section class="section-head"><div><p class="eyebrow">JOIN</p><h2><%= member && member.status === 'rejected' ? 'Resubmit MICRAN KYC' : 'MICRAN KYC' %></h2></div></section>
+  <div class="panel">
+    <% if (member && member.status === 'rejected') { %>
+      <p class="muted">Previous application was rejected<%= member.status_note ? ': ' + member.status_note : '' %>. Update and resubmit.</p>
+    <% } %>
+    <div class="micran-steps">
+      <div class="micran-step"><div class="num">1</div><div><b>Bank account</b><br><span class="muted">Verified bank or mobile money number.</span></div></div>
+      <div class="micran-step"><div class="num">2</div><div><b>Personal details</b><br><span class="muted">Legal name, National ID number, birth date, residence, phone.</span></div></div>
+      <div class="micran-step"><div class="num">3</div><div><b>National ID</b><br><span class="muted">Upload <b>front</b> and <b>back</b> of your National ID. Admin reviews for approval.</span></div></div>
+    </div>
+    <form method="post" action="/micran/join" id="micran-join-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="id_front_data" id="id_front_data">
+      <input type="hidden" name="id_back_data" id="id_back_data">
+
+      <label>Bank / Mobile money name<input name="bank_name" placeholder="e.g. Centenary Bank / MTN MoMo" value="<%= member ? member.bank_name : '' %>" required maxlength="80"></label>
+      <label>Account / wallet number<input name="bank_account" placeholder="Account or MSISDN" value="<%= member ? member.bank_account : '' %>" required maxlength="40"></label>
+      <label>Full legal name<input name="full_legal_name" value="<%= member ? member.full_legal_name : user.full_name %>" required maxlength="80"></label>
+      <label>National ID / NIN<input name="national_id" placeholder="National ID number" value="<%= member ? member.national_id : '' %>" required maxlength="30"></label>
+      <label>Date of birth<input type="date" name="date_of_birth" value="<%= member ? member.date_of_birth : '' %>" required></label>
+      <label>Place of residence<input name="place_of_residence" placeholder="District / town" value="<%= member ? member.place_of_residence : '' %>" required maxlength="120"></label>
+      <label>Phone number<input name="phone" value="<%= member ? member.phone : user.phone %>" required maxlength="25"></label>
+      <div class="upload-box">
+        <label>National ID — front
+          <input type="file" id="id_front_file" accept="image/*">
+          <span class="file-hint">Photo of the front of your National ID. Any image — camera or gallery.</span>
+        </label>
+        <img id="id_front_preview" class="preview-img" alt="ID front preview">
+      </div>
+      <div class="upload-box">
+        <label>National ID — back
+          <input type="file" id="id_back_file" accept="image/*">
+          <span class="file-hint">Photo of the back of your National ID. Any image — camera or gallery.</span>
+        </label>
+        <img id="id_back_preview" class="preview-img" alt="ID back preview">
+      </div>
+
+      <button class="button" type="submit" style="margin-top:8px"><%= member && member.status === 'rejected' ? 'Resubmit KYC' : 'Submit MICRAN KYC' %></button>
+    </form>
+  </div>
+
+  <% } else if (member.status === 'pending') { %>
+  <!-- ========== PENDING ========== -->
+  <section class="section-head"><div><p class="eyebrow">REVIEW</p><h2>Verification in progress</h2></div></section>
+  <div class="panel">
+    <p><span class="status-pill status-pending">pending</span>
+      <span class="muted"> Admin is notified. If your details are complete, the system can approve within <b>10–30 minutes</b> (or sooner if admin reviews).</span>
+    </p>
+    <% if (member.status_note) { %><p class="muted"><%= member.status_note %></p><% } %>
+    <p><b>Bank:</b> <%= member.bank_name %> · <%= member.bank_account %></p>
+    <p><b>Legal name:</b> <%= member.full_legal_name %> · <b>NIN:</b> <%= member.national_id %></p>
+    <p><b>Residence:</b> <%= member.place_of_residence %> · <b>DOB:</b> <%= member.date_of_birth %></p>
+    <div class="doc-thumbs">
+      <% if (member.selfie_path) { %><img src="<%= member.selfie_path %>" alt="Selfie"><% } %>
+      <% if (member.id_front_path) { %><img src="<%= member.id_front_path %>" alt="ID front"><% } %>
+      <% if (member.id_back_path) { %><img src="<%= member.id_back_path %>" alt="ID back"><% } %>
+    </div>
+  </div>
+
+  <% } else if (member.status === 'verified') { %>
+  <!-- ========== VERIFIED DASHBOARD / SERVICES ========== -->
+  <section class="section-head"><div><p class="eyebrow">DASHBOARD</p><h2>MICRAN services</h2></div></section>
+  <div class="service-grid">
+    <div class="service-card">
+      <h3>Team reward</h3>
+      <p>Invite <b>5 investors</b> under you and claim <b><%= (typeof rewardCoins !== 'undefined' ? rewardCoins : 100000).toLocaleString('en-UG') %> coins</b> (≈ <%= money(typeof rewardUgx !== 'undefined' ? rewardUgx : 50000) %>).</p>
+      <p class="muted">Progress: <b><%= teamInvested %></b> / <%= typeof teamTarget !== 'undefined' ? teamTarget : 5 %></p>
+      <div class="progress-wrap"><div class="progress-fill-micran" style="width:<%= Math.min(100, Math.round((teamInvested / (typeof teamTarget !== 'undefined' ? teamTarget : 5)) * 100)) %>%"></div></div>
+      <% if (!member.reward_claimed && teamInvested >= (typeof teamTarget !== 'undefined' ? teamTarget : 5)) { %>
+        <form method="post" action="/micran/claim-reward">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="button" type="submit">Claim reward</button>
+        </form>
+      <% } else if (member.reward_claimed) { %>
+        <p class="muted">Reward claimed.</p>
+      <% } else { %>
+        <a class="button" href="/invite">Invite team</a>
+      <% } %>
+    </div>
+    <div class="service-card">
+      <h3>Coin wallet</h3>
+      <p>You have <b><%= (member.coins || 0).toLocaleString('en-UG') %></b> coins (≈ <%= money(Math.floor((member.coins || 0) / 2)) %>).</p>
+      <% if (member.coins > 0) { %>
+        <form method="post" action="/micran/convert-coins">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label>Coins to convert<input type="number" name="coins" min="2" step="2" max="<%= member.coins %>" value="<%= member.coins %>" required></label>
+          <button class="button" type="submit">Convert to UGX</button>
+        </form>
+      <% } else { %>
+        <p class="muted">Earn coins via the team reward, then convert here.</p>
+      <% } %>
+    </div>
+    <div class="service-card">
+      <h3>MICRAN loan</h3>
+      <p>Request up to <b><%= money(maxLoan) %></b>. National ID KYC can auto-approve when details match your profile.</p>
+      <% if (openLoan) { %>
+        <p><b><%= money(openLoan.amount_ugx) %></b> · <span class="status-pill status-<%= openLoan.status %>"><%= openLoan.status %></span></p>
+        <% if (openLoan.status === 'approved') { %>
+          <form method="post" action="/micran/loan/<%= openLoan.id %>/repay" onsubmit="return confirm('Repay this loan from your balance?');">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="button" type="submit">Repay from balance</button>
+          </form>
+        <% } %>
+      <% } else { %>
+        <a class="button" href="#loan-form">Apply for loan</a>
+      <% } %>
+    </div>
+    <div class="service-card">
+      <h3>Your profile</h3>
+      <p><b><%= member.full_legal_name %></b><br><%= member.bank_name %> · <%= member.bank_account %><br>NIN <%= member.national_id %></p>
+      <div class="doc-thumbs">
+        <% if (member.selfie_path) { %><img src="<%= member.selfie_path %>" alt="Selfie"><% } %>
+        <% if (member.id_front_path) { %><img src="<%= member.id_front_path %>" alt="ID front"><% } %>
+        <% if (member.id_back_path) { %><img src="<%= member.id_back_path %>" alt="ID back"><% } %>
+      </div>
+    </div>
+  </div>
+
+  <section class="section-head"><div><p class="eyebrow">NETWORK</p><h2>People under you</h2></div></section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Phone</th><th>Joined</th><th>Invested?</th><th>Amount</th></tr></thead>
+      <tbody>
+        <% if (!teamMembers || !teamMembers.length) { %>
+          <tr><td colspan="5" class="muted">No referrals yet. Share your invite link.</td></tr>
+        <% } %>
+        <% (teamMembers || []).forEach(function(t){ %>
+          <tr>
+            <td><%= t.full_name %></td>
+            <td><%= t.phone %></td>
+            <td><%= t.created_at %></td>
+            <td><%= Number(t.invest_count) > 0 ? 'Yes' : 'No' %></td>
+            <td><%= Number(t.invested_ugx) > 0 ? money(t.invested_ugx) : '—' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (!openLoan) { %>
+  <section class="section-head" id="loan-form"><div><p class="eyebrow">LOANS</p><h2>Apply for MICRAN loan</h2></div></section>
+  <div class="panel">
+    <p class="muted">Max <b><%= money(maxLoan) %></b>. Upload National ID photo and face photo. Matching details can auto-approve in about 10–30 minutes.</p>
+    <form method="post" action="/micran/loan" id="micran-loan-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="id_photo_data" id="id_photo_data">
+      <input type="hidden" name="face_photo_data" id="face_photo_data">
+      <label>Loan amount (UGX)<input type="number" name="amount" min="5000" max="<%= maxLoan %>" step="1000" required placeholder="e.g. 50000"></label>
+      <label>National ID / NIN<input name="national_id" value="<%= member.national_id %>" required maxlength="30"></label>
+      <label>Date of birth<input type="date" name="date_of_birth" value="<%= member.date_of_birth %>" required></label>
+      <label>Place of residence<input name="place_of_residence" value="<%= member.place_of_residence %>" required maxlength="120"></label>
+      <label>Phone number<input name="phone" value="<%= member.phone %>" required maxlength="25"></label>
+      <div class="upload-box">
+        <label>National ID photo<input type="file" id="id_photo_file" accept="image/*">
+          <span class="file-hint">Any image — camera or gallery.</span>
+        </label>
+        <img id="id_preview" class="preview-img" alt="ID preview">
+      </div>
+      <div class="upload-box">
+        <label>Face photo<input type="file" id="face_photo_file" accept="image/*">
+          <span class="file-hint">Selfie matching your MICRAN KYC.</span>
+        </label>
+        <img id="face_preview" class="preview-img" alt="Face preview">
+      </div>
+      <button class="button" type="submit">Submit loan application</button>
+    </form>
+  </div>
+  <% } %>
+
+  <% if (loans && loans.length) { %>
+  <section class="section-head"><div><p class="eyebrow">HISTORY</p><h2>Loan history</h2></div></section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Amount</th><th>Status</th><th>Note</th><th>Date</th></tr></thead>
+      <tbody>
+        <% loans.forEach(function(l){ %>
+          <tr>
+            <td><%= money(l.amount_ugx) %></td>
+            <td><span class="status-pill status-<%= l.status %>"><%= l.status %></span></td>
+            <td class="muted"><%= l.status_note || '—' %></td>
+            <td><%= l.created_at %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+  <% } %>
+
+  <section class="section-head" style="margin-top:28px"><div><p class="eyebrow">HELP</p><h2>MICRAN FAQ</h2></div></section>
+  <div class="faq">
+    <details open>
+      <summary>What do I need to join?</summary>
+      <p>Bank/MoMo account, personal details, and photos of your National ID <b>front and back</b>. You can take photos with the camera or pick from your gallery.</p>
+    </details>
+    <details>
+      <summary>How long does verification take?</summary>
+      <p>Admin is notified when you submit. If details are complete and admin is delayed, the system auto-approves within <b>10–30 minutes</b>. You then get a <b>Verified</b> badge and the MICRAN services dashboard.</p>
+    </details>
+    <details>
+      <summary>What can verified members do?</summary>
+      <p>Claim the 5-investor team reward (100,000 coins ≈ UGX 50,000), convert coins to balance, apply for MICRAN loans, and track your network.</p>
+    </details>
+  </div>
+
+  <p class="muted" style="margin-top:24px">MICRAN is optional.</p>
+</main>
+<footer class="bottom-nav">
+  <a href="/dashboard">Home</a>
+  <a href="/micran">MICRAN</a>
+  <a href="/products">Plans</a>
+  <a href="/profile">Profile</a>
+</footer>
+<script src="/micran.js" defer></script>
+
+</body>
+</html>

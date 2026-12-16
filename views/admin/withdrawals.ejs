@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %> · <%= siteName %></title><link rel="stylesheet" href="/styles.css"></head><body class="admin-body"><header class="topbar admin-top"><a class="brand" href="/admin"><%= siteName %> Admin</a><nav class="admin-nav"><a href="/admin">Overview</a><a href="/admin/users">Users</a><a href="/admin/deposits">Deposits</a><a href="/admin/withdrawals">Withdrawals</a><a href="/admin/investments">Investments</a><a href="/admin/micran">MICRAN</a>
+    <a href="/admin/shares">Shares</a><a href="/admin/staff">Staff</a></nav><form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button">Sign out</button></form></header><main class="container"><%- include('../partials.ejs') %><p class="eyebrow">WITHDRAWALS</p><h1>Withdrawal requests</h1><p><a href="/admin/withdrawals?status=pending">Pending</a> · <a href="/admin/withdrawals?status=completed">Completed</a> · <a href="/admin/withdrawals?status=rejected">Rejected</a> · <a href="/admin/withdrawals?status=all">All</a></p>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Fee / Net</th><th>Method / Account</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody>
+<% if (!withdrawals.length) { %><tr><td colspan="8" class="muted">No withdrawals.</td></tr><% } %>
+<% withdrawals.forEach(function(t){ %><tr>
+<td><%= t.id %></td>
+<td><%= t.full_name %><br><small class="muted"><%= t.email %> · <%= t.phone %></small></td>
+<td><%= money(t.amount_ugx) %></td>
+<td><%= money(t.fee_ugx || 0) %> / <%= money(t.net_ugx || t.amount_ugx) %></td>
+<td><%= t.method || '—' %><br><small class="muted"><%= t.account_number || '' %></small></td>
+<td><span class="status"><%= t.status %></span></td>
+<td><%= t.created_at %></td>
+<td><% if (t.status === 'pending') { %>
+<form method="post" action="/admin/withdrawals/<%= t.id %>/approve" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button" type="submit">Approve / Paid</button></form>
+<form method="post" action="/admin/withdrawals/<%= t.id %>/reject" style="display:inline" onsubmit="return confirm('Reject and refund user?');"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button" type="submit" style="color:#be123c">Reject &amp; refund</button></form>
+<% } else { %>—<% } %></td>
+</tr><% }) %>
+</tbody></table></div></main></body></html>

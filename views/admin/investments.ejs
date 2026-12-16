@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %> · <%= siteName %></title><link rel="stylesheet" href="/styles.css"></head><body class="admin-body"><header class="topbar admin-top"><a class="brand" href="/admin"><%= siteName %> Admin</a><nav class="admin-nav"><a href="/admin">Overview</a><a href="/admin/users">Users</a><a href="/admin/deposits">Deposits</a><a href="/admin/withdrawals">Withdrawals</a><a href="/admin/investments">Investments</a><a href="/admin/micran">MICRAN</a>
+    <a href="/admin/shares">Shares</a><a href="/admin/staff">Staff</a></nav><form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button">Sign out</button></form></header><main class="container"><%- include('../partials.ejs') %><p class="eyebrow">INVESTMENTS</p><h1>All investments</h1>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>User</th><th>Plan</th><th>Amount</th><th>Daily</th><th>Progress</th><th>Status</th><th>Started</th></tr></thead><tbody>
+<% if (!investments.length) { %><tr><td colspan="8" class="muted">No investments yet.</td></tr><% } %>
+<% investments.forEach(function(i){ %><tr>
+<td><%= i.id %></td>
+<td><%= i.full_name %><br><small class="muted"><%= i.email %></small></td>
+<td><%= i.title %></td>
+<td><%= money(i.amount_ugx) %></td>
+<td><%= money(i.daily_earning_ugx) %></td>
+<td><%= i.days_credited %>/<%= i.duration_days %> days</td>
+<td><span class="status"><%= i.status %></span></td>
+<td><%= i.started_at %></td>
+</tr><% }) %>
+</tbody></table></div></main></body></html>

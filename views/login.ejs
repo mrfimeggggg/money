@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %> · <%= siteName %></title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="auth-page">
+<main class="auth-card">
+  <div class="auth-hero">
+    <img src="/images/farm-logo.png" alt="Farm logo">
+    <span><%= siteName %></span>
+  </div>
+  <div class="auth-content">
+    <%- include('partials.ejs') %>
+    <p class="eyebrow">WELCOME BACK</p>
+    <h1>Sign in</h1>
+    <p class="muted">Access your fruit farming dashboard.</p>
+    <form method="post" action="/login">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Email address<input type="email" name="email" autocomplete="email" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="button" type="submit">Sign in</button>
+    </form>
+    <p class="auth-switch">New here? <a href="/register">Create an account</a></p>
+    <p class="auth-switch muted" style="margin-top:12px;font-size:12px">
+      Support:
+      <a href="https://wa.me/256754173017">WhatsApp</a>
+      ·
+      <a href="mailto:<%= supportEmail %>">Email us</a>
+    </p>
+  </div>
+</main>
+</body>
+</html>

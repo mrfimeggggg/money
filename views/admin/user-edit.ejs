@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %> · <%= siteName %></title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="admin-body">
+<header class="topbar admin-top">
+  <a class="brand" href="/admin"><%= siteName %> Admin</a>
+  <nav class="admin-nav">
+    <a href="/admin">Overview</a>
+    <a href="/admin/users">Users</a>
+    <a href="/admin/deposits">Deposits</a>
+    <a href="/admin/withdrawals">Withdrawals</a>
+    <a href="/admin/investments">Investments</a><a href="/admin/micran">MICRAN</a>
+    <a href="/admin/shares">Shares</a>
+    <a href="/admin/staff">Staff</a>
+  </nav>
+  <form method="post" action="/admin/logout">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="link-button" type="submit">Sign out</button>
+  </form>
+</header>
+<main class="container narrow">
+  <%- include('../partials.ejs') %>
+  <p class="eyebrow">USERS</p>
+  <h1>Edit user #<%= editUser.id %></h1>
+  <div class="panel">
+    <form method="post" action="/admin/users/<%= editUser.id %>/edit">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Full name<input name="full_name" value="<%= editUser.full_name %>" maxlength="80" required></label>
+      <label>Email<input type="email" name="email" value="<%= editUser.email %>" required></label>
+      <label>Phone<input type="tel" name="phone" value="<%= editUser.phone %>" required></label>
+      <label>Balance (UGX)<input type="number" name="balance_ugx" value="<%= editUser.balance_ugx %>" min="0" step="1" required></label>
+      <label>New password <small class="muted">(leave blank to keep current)</small>
+        <input type="password" name="password" minlength="10" autocomplete="new-password" placeholder="Min 10 characters">
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px">
+        <input type="checkbox" name="is_banned" value="1" <%= editUser.is_banned ? 'checked' : '' %>>
+        Banned
+      </label>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <button class="button" type="submit">Save changes</button>
+        <a class="button" href="/admin/users" style="background:#64748b">Cancel</a>
+      </div>
+    </form>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <p class="muted">Referral code: <b><%= editUser.referral_code %></b>
+      <% if (editUser.referred_by) { %> · Referred by: <b><%= editUser.referred_by %></b><% } %>
+    </p>
+    <form method="post" action="/admin/users/<%= editUser.id %>/delete" onsubmit="return confirm('Permanently delete this account and related data?');">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="button" type="submit" style="background:#be123c;max-width:220px">Delete account</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

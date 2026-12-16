@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %> · <%= siteName %></title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/dashboard"><%= siteName %></a>
+  <a href="/dashboard">Dashboard</a>
+</header>
+<main class="container narrow">
+  <%- include('partials.ejs') %>
+  <p class="eyebrow">INVITATIONS</p>
+  <h1>Referrals</h1>
+  <div class="panel">
+    <p>Share your referral link. You earn <b>25%</b> commission when someone you invite makes their <b>first investment</b>.</p>
+    <input id="ref-link" readonly value="<%= inviteLink %>">
+    <button class="button" type="button" id="copy-ref">Copy invite link</button>
+    <p class="muted" style="margin-top:12px">Your code: <b><%= user.referral_code %></b></p>
+  </div>
+
+  <section class="section-head" style="margin-top:24px">
+    <div><p class="eyebrow">TEAM</p><h2>People you referred</h2></div>
+  </section>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Joined</th>
+          <th>Invested</th>
+          <th>Commission</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!referrals || !referrals.length) { %>
+          <tr><td colspan="5" class="muted">No referrals yet. Share your link to start earning.</td></tr>
+        <% } %>
+        <% (referrals || []).forEach(function(r){ %>
+          <tr>
+            <td><%= r.full_name %></td>
+            <td><%= r.phone %></td>
+            <td><%= r.created_at %></td>
+            <td><%= r.has_invested ? 'Yes' : 'No' %></td>
+            <td><%= r.commission_ugx ? money(r.commission_ugx) : '—' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</main>
+<footer class="bottom-nav">
+  <a href="/dashboard">Home</a>
+  <a href="/products">Plans</a>
+  <a href="/history">History</a>
+  <a href="/profile">Profile</a>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>

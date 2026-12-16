@@ -1,0 +1,1 @@
+This package contains a Node.js rewrite and selected static images extracted from the user-provided source archive. It intentionally excludes the original PHP/Laravel vendor directory, user/payment uploads, APK binaries, and environment secrets.

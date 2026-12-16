@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: ai-farming-job
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # IMPORTANT: do NOT regenerate SESSION_SECRET on every deploy.
+      # generateValue runs once when the service is first created.
+      - key: SESSION_SECRET
+        generateValue: true
+      # MUST point at the persistent disk mount (see disk below).
+      # Without this disk + path, every redeploy wipes users, balances,
+      # shares, MICRAN KYC, and uploaded ID photos.
+      - key: DATABASE_PATH
+        value: /var/data/farming.sqlite
+    # Persistent disk — keeps SQLite, backups, and /uploads across deploys.
+    # If you already have a live service, add the same disk + env in the dashboard
+    # instead of creating a brand-new service (a new service = empty disk).
+    disk:
+      name: ai-farming-data
+      mountPath: /var/data
+      sizeGB: 1

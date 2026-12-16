@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %> · <%= siteName %></title><link rel="stylesheet" href="/styles.css"></head><body><header class="topbar"><a class="brand" href="/dashboard"><img src="/images/farm-logo.png" alt=""><%= siteName %></a><a href="/dashboard">Dashboard</a></header><main class="container"><%- include('partials.ejs') %><p class="eyebrow">PORTFOLIO</p><h1>My running investments</h1><p class="muted">Daily earnings are credited automatically when you open the app.</p>
+<div class="cards"><% if (!investments.length) { %><div class="empty"><h3>No investments yet</h3><p>Go to <a href="/products">Explore plans</a> to start a fruit farming package.</p></div><% } %>
+<% investments.forEach(function(inv){ 
+  var remaining = inv.duration_days - inv.days_credited;
+  var totalEarn = inv.daily_earning_ugx * inv.duration_days;
+  var earned = inv.daily_earning_ugx * inv.days_credited;
+%>
+<article class="plan"><span class="pill"><%= inv.status %></span><h3><%= inv.title %></h3>
+<ul class="plan-meta">
+<li>Invested: <b><%= money(inv.amount_ugx) %></b></li>
+<li>Daily earn: <b><%= money(inv.daily_earning_ugx) %></b></li>
+<li>Days credited: <b><%= inv.days_credited %> / <%= inv.duration_days %></b></li>
+<li>Days remaining: <b><%= remaining > 0 ? remaining : 0 %></b></li>
+<li>Earned so far: <b><%= money(earned) %></b></li>
+<li>Expected total: <b><%= money(totalEarn) %></b></li>
+<li>Ends: <b><%= inv.ends_at %></b></li>
+</ul>
+<div class="progress-bar"><div class="progress-fill" style="width:<%= Math.min(100, Math.round(inv.days_credited / inv.duration_days * 100)) %>%"></div></div>
+</article>
+<% }) %></div>
+</main><footer class="bottom-nav"><a href="/dashboard">Home</a><a href="/products">Plans</a><a href="/investments">Investments</a><a href="/profile">Profile</a></footer></body></html>

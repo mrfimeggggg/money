@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %> · <%= siteName %></title><link rel="stylesheet" href="/styles.css"></head><body><header class="topbar"><a class="brand" href="/dashboard"><%= siteName %></a><a href="/dashboard">Dashboard</a></header><main class="container narrow"><%- include('partials.ejs') %><p class="eyebrow">ACCOUNT SERVICES</p><h1><%= title %></h1>
+<% if (type === 'deposit') { %>
+<div class="notice info">Minimum deposit <b><%= money(minAmount) %></b>.<% if (typeof pesajetReady !== 'undefined' && pesajetReady) { %> You will receive an <b>MTN / Airtel</b> prompt — enter your PIN to pay. Balance credits automatically after payment.<% } else { %> Gateway offline — request will be pending until support confirms.<% } %></div>
+<form method="post" action="/deposit" class="panel"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<label>Amount (UGX)<input type="number" name="amount" min="<%= minAmount %>" max="100000000" step="1" required></label>
+<label>Mobile money number<input type="tel" name="phone" value="<%= typeof defaultPhone !== 'undefined' ? defaultPhone : '' %>" placeholder="07..." required></label>
+<label>Network<select name="provider" required><option value="mtn">MTN</option><option value="airtel">Airtel</option></select></label>
+<button class="button" type="submit">Pay with Mobile Money</button></form>
+<% } else { %>
+<div class="notice info">Minimum withdrawal <b><%= money(minAmount) %></b>. MTN/Airtel fee <b>2%</b>, Bank <b>7%</b>.</div>
+<form method="post" action="/withdraw" class="panel"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<label>Amount (UGX)<input type="number" name="amount" min="<%= minAmount %>" max="100000000" step="1" required></label>
+<label>Method<select name="method" required><option value="">Select</option><option value="mtn">MTN (2%)</option><option value="airtel">Airtel (2%)</option><option value="bank">Bank (7%)</option></select></label>
+<label>Phone / account number<input type="text" name="account_number" required></label>
+<button class="button" type="submit">Submit withdrawal</button></form>
+<% } %>
+<p style="margin-top:16px"><a href="/history">View history</a></p></main><footer class="bottom-nav"><a href="/dashboard">Home</a><a href="/products">Plans</a><a href="/investments">Investments</a><a href="/profile">Profile</a></footer></body></html>
